@@ -39,5 +39,10 @@ public class PacienteConfiguration : IEntityTypeConfiguration<Paciente>
 
         builder.Property(p => p.Direccion)
             .HasMaxLength(250);
+
+        builder.Property(p => p.FechaRegistro)
+            .HasConversion(
+                aBaseDeDatos => aBaseDeDatos,
+                deBaseDeDatos => DateTime.SpecifyKind(deBaseDeDatos, DateTimeKind.Utc));
     }
 }
