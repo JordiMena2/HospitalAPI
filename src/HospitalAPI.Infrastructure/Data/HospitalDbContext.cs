@@ -1,0 +1,19 @@
+using HospitalAPI.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace HospitalAPI.Infrastructure.Data;
+
+public class HospitalDbContext : DbContext
+{
+    public HospitalDbContext(DbContextOptions<HospitalDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<Paciente> Pacientes => Set<Paciente>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(HospitalDbContext).Assembly);
+    }
+}
