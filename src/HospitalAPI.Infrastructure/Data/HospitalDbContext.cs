@@ -11,6 +11,7 @@ public class HospitalDbContext : DbContext
     }
 
     public DbSet<Paciente> Pacientes => Set<Paciente>();
+    public DbSet<Especialidad> Especialidades => Set<Especialidad>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
