@@ -50,6 +50,61 @@ namespace HospitalAPI.Infrastructure.Data.Migrations
                     b.ToTable("Especialidades", (string)null);
                 });
 
+            modelBuilder.Entity("HospitalAPI.Domain.Entities.Medico", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Apellido")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Cedula")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("EspecialidadId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Exequatur")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Cedula")
+                        .IsUnique();
+
+                    b.HasIndex("EspecialidadId");
+
+                    b.HasIndex("Exequatur")
+                        .IsUnique();
+
+                    b.ToTable("Medicos", (string)null);
+                });
+
             modelBuilder.Entity("HospitalAPI.Domain.Entities.Paciente", b =>
                 {
                     b.Property<int>("Id")
@@ -105,6 +160,17 @@ namespace HospitalAPI.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Pacientes", (string)null);
+                });
+
+            modelBuilder.Entity("HospitalAPI.Domain.Entities.Medico", b =>
+                {
+                    b.HasOne("HospitalAPI.Domain.Entities.Especialidad", "Especialidad")
+                        .WithMany()
+                        .HasForeignKey("EspecialidadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Especialidad");
                 });
 #pragma warning restore 612, 618
         }
