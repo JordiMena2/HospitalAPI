@@ -1,6 +1,6 @@
 # HospitalAPI
 
-API REST para la gestión hospitalaria, construida con ASP.NET Core y Clean Architecture. Es un proyecto de práctica y portafolio **en desarrollo**: por ahora incluye el módulo de pacientes.
+API REST para la gestión hospitalaria, construida con ASP.NET Core y Clean Architecture. Es un proyecto de práctica y portafolio **en desarrollo**: por ahora incluye los módulos de pacientes, especialidades y médicos.
 
 ## Tecnologías
 
@@ -26,26 +26,46 @@ tests/
 
 ## Estado actual
 
-- [x] Módulo de pacientes: listar, consultar, crear, actualizar y desactivar
+- [x] Módulo de pacientes
+- [x] Módulo de especialidades
+- [x] Módulo de médicos, con relación a especialidades
 - [x] Persistencia con EF Core y migraciones
 - [x] Manejo global de errores con respuestas estándar (400, 404, 409)
-- [x] Pruebas unitarias del servicio de pacientes
-- [ ] Validaciones más completas
+- [x] Validaciones de datos en los servicios
+- [x] Pruebas unitarias de los tres servicios
 - [ ] Pruebas de integración
 - [ ] Autenticación y autorización con JWT
-- [ ] Módulos de médicos, especialidades y citas
+- [ ] Módulo de citas médicas
 
 ## Endpoints
 
-| Método | Ruta                    | Descripción                                 |
-|--------|-------------------------|---------------------------------------------|
-| GET    | `/api/pacientes`        | Lista pacientes (`?soloActivos=false` para incluir inactivos) |
-| GET    | `/api/pacientes/{id}`   | Consulta un paciente                        |
-| POST   | `/api/pacientes`        | Registra un paciente                        |
-| PUT    | `/api/pacientes/{id}`   | Actualiza los datos de un paciente          |
-| DELETE | `/api/pacientes/{id}`   | Desactiva un paciente (no se borra)         |
+Los tres módulos siguen el mismo patrón. Todos los listados muestran solo los registros activos, salvo que se indique `?soloActivos=false`.
 
-Reglas principales: la cédula tiene 11 dígitos (se aceptan guiones, que se eliminan al guardar) y no puede repetirse.
+| Método | Ruta                    | Descripción                                      |
+|--------|-------------------------|--------------------------------------------------|
+| GET    | `/api/pacientes`        | Lista pacientes                                  |
+| GET    | `/api/pacientes/{id}`   | Consulta un paciente                             |
+| POST   | `/api/pacientes`        | Registra un paciente                             |
+| PUT    | `/api/pacientes/{id}`   | Actualiza un paciente                            |
+| DELETE | `/api/pacientes/{id}`   | Desactiva un paciente (no se borra)              |
+| GET    | `/api/especialidades`        | Lista especialidades                        |
+| GET    | `/api/especialidades/{id}`   | Consulta una especialidad                   |
+| POST   | `/api/especialidades`        | Registra una especialidad                   |
+| PUT    | `/api/especialidades/{id}`   | Actualiza una especialidad                  |
+| DELETE | `/api/especialidades/{id}`   | Desactiva una especialidad                  |
+| GET    | `/api/medicos`          | Lista médicos (`?especialidadId=1` para filtrar) |
+| GET    | `/api/medicos/{id}`     | Consulta un médico, con el nombre de su especialidad |
+| POST   | `/api/medicos`          | Registra un médico                               |
+| PUT    | `/api/medicos/{id}`     | Actualiza un médico                              |
+| DELETE | `/api/medicos/{id}`     | Desactiva un médico (no se borra)                |
+
+## Reglas principales
+
+- La cédula tiene 11 dígitos. Se aceptan guiones, que se eliminan al guardar. No puede repetirse entre pacientes ni entre médicos, y no se puede modificar después de registrada.
+- El nombre de una especialidad y el exequátur de un médico son únicos.
+- Un médico solo puede asignarse a una especialidad que exista y esté activa.
+- Los registros no se borran: se desactivan, para conservar el historial.
+- Los errores se devuelven con un formato estándar: 400 por datos inválidos, 404 si el recurso no existe y 409 por duplicados.
 
 ## Cómo ejecutarlo
 
