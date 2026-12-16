@@ -11,10 +11,12 @@ public class EspecialidadService : IEspecialidadService
     private const int MaxDescripcion = 250;
 
     private readonly IEspecialidadRepository _repositorio;
+    private readonly IMedicoRepository _medicos;
 
-    public EspecialidadService(IEspecialidadRepository repositorio)
+    public EspecialidadService(IEspecialidadRepository repositorio, IMedicoRepository medicos)
     {
         _repositorio = repositorio;
+        _medicos = medicos;
     }
 
     public async Task<List<EspecialidadDto>> ListarAsync(bool soloActivos, CancellationToken ct = default)
@@ -74,6 +76,12 @@ public class EspecialidadService : IEspecialidadService
     public async Task DesactivarAsync(int id, CancellationToken ct = default)
     {
         var especialidad = await ObtenerOFallarAsync(id, ct);
+
+        if (await _medicos.ExistenActivosConEspecialidadAsync(id, ct))
+        {
+            throw new ConflictoException(
+                "No se puede desactivar la especialidad porque tiene médicos activos asignados.");
+        }
 
         especialidad.Activo = false;
 

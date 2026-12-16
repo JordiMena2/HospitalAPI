@@ -55,6 +55,13 @@ public class MedicoRepository : IMedicoRepository
             ct);
     }
 
+        public Task<bool> ExistenActivosConEspecialidadAsync(int especialidadId, CancellationToken ct = default)
+    {
+        return _context.Medicos.AnyAsync(
+            m => m.EspecialidadId == especialidadId && m.Activo,
+            ct);
+    }
+
     public async Task AgregarAsync(Medico medico, CancellationToken ct = default)
     {
         await _context.Medicos.AddAsync(medico, ct);

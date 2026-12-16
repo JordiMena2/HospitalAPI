@@ -217,4 +217,29 @@ public class MedicosApiTests
 
         Assert.Equal(HttpStatusCode.Conflict, respuesta.StatusCode);
     }
+
+        // ---------- Regla entre módulos ----------
+
+    [Fact]
+    public async Task DesactivarEspecialidad_ConMedicosActivos_Devuelve409HastaQueSeDesactivaElMedico()
+    {
+        var especialidad = await CrearEspecialidadAsync("Ocupada");
+        var medico = await CrearMedicoAsync(especialidad.Id);
+
+        var bloqueada = await _cliente.DeleteAsync($"/api/especialidades/{especialidad.Id}");
+
+        Assert.Equal(HttpStatusCode.Conflict, bloqueada.StatusCode);
+        var contenido = await bloqueada.Content.ReadAsStringAsync();
+        Assert.Contains("activos", contenido);
+
+        var sigueActiva = await _cliente.GetFromJsonAsync<EspecialidadDto>(
+            $"/api/especialidades/{especialidad.Id}");
+        Assert.True(sigueActiva!.Activo);
+
+        var medicoDesactivado = await _cliente.DeleteAsync($"/api/medicos/{medico.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, medicoDesactivado.StatusCode);
+
+        var ahoraPermitida = await _cliente.DeleteAsync($"/api/especialidades/{especialidad.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, ahoraPermitida.StatusCode);
+    }
 }

@@ -10,11 +10,12 @@ namespace HospitalAPI.UnitTests.Services;
 public class EspecialidadServiceTests
 {
     private readonly Mock<IEspecialidadRepository> _repositorio = new();
+    private readonly Mock<IMedicoRepository> _medicos = new();
     private readonly EspecialidadService _servicio;
 
     public EspecialidadServiceTests()
     {
-        _servicio = new EspecialidadService(_repositorio.Object);
+        _servicio = new EspecialidadService(_repositorio.Object, _medicos.Object);
     }
 
     private static Especialidad EspecialidadExistente() => new()
@@ -260,5 +261,42 @@ public class EspecialidadServiceTests
         await Assert.ThrowsAsync<RecursoNoEncontradoException>(() => _servicio.DesactivarAsync(99));
 
         _repositorio.Verify(r => r.GuardarCambiosAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+        [Fact]
+    public async Task Desactivar_ConMedicosActivos_LanzaConflictoYNoGuarda()
+    {
+        var existente = EspecialidadExistente();
+        _repositorio
+            .Setup(r => r.ObtenerPorIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(existente);
+        _medicos
+            .Setup(r => r.ExistenActivosConEspecialidadAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        await Assert.ThrowsAsync<ConflictoException>(() => _servicio.DesactivarAsync(1));
+
+        Assert.True(existente.Activo);
+        _repositorio.Verify(r => r.GuardarCambiosAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Desactivar_SinMedicosActivos_ConsultaPorEsaEspecialidadYLaDesactiva()
+    {
+        var existente = EspecialidadExistente();
+        _repositorio
+            .Setup(r => r.ObtenerPorIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(existente);
+        _medicos
+            .Setup(r => r.ExistenActivosConEspecialidadAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        await _servicio.DesactivarAsync(1);
+
+        Assert.False(existente.Activo);
+        _medicos.Verify(
+            r => r.ExistenActivosConEspecialidadAsync(1, It.IsAny<CancellationToken>()),
+            Times.Once);
+        _repositorio.Verify(r => r.GuardarCambiosAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 }
