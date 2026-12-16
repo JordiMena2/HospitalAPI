@@ -64,6 +64,7 @@ Los tres módulos siguen el mismo patrón. Todos los listados muestran solo los 
 - La cédula tiene 11 dígitos. Se aceptan guiones, que se eliminan al guardar. No puede repetirse entre pacientes ni entre médicos, y no se puede modificar después de registrada.
 - El nombre de una especialidad y el exequátur de un médico son únicos.
 - Un médico solo puede asignarse a una especialidad que exista y esté activa.
+- No se puede desactivar una especialidad que tenga médicos activos asignados (responde 409).
 - Los registros no se borran: se desactivan, para conservar el historial.
 - Los errores se devuelven con un formato estándar: 400 por datos inválidos, 404 si el recurso no existe y 409 por duplicados.
 
